@@ -1,0 +1,64 @@
+@using EventEase.Models
+@namespace EventEase.Components
+
+@* 
+    Reusable EventCard component with two-way data binding using @bind.
+    Displays event details in a clean card layout with optional edit mode.
+*@
+
+<div class="event-card">
+    <div class="event-card-header">
+        @if (IsEditing)
+        {
+            <input class="event-name-input" @bind="Event.Name" @bind:event="oninput" placeholder="Event Name" />
+        }
+        else
+        {
+            <h3 class="event-name">@Event.Name</h3>
+        }
+        <span class="event-date">@Event.Date.ToString("MMM dd, yyyy • h:mm tt")</span>
+    </div>
+    <div class="event-card-body">
+        @if (IsEditing)
+        {
+            <input class="event-input" @bind="Event.Location" @bind:event="oninput" placeholder="Location" />
+            <textarea class="event-textarea" @bind="Event.Description" @bind:event="oninput" placeholder="Description" rows="3"></textarea>
+        }
+        else
+        {
+            <p class="event-location">
+                <span class="icon">📍</span> @Event.Location
+            </p>
+            <p class="event-description">@Event.Description</p>
+        }
+        <div class="event-footer">
+            <span class="attendance-badge">👥 @Event.RegisteredCount registered</span>
+            <button class="btn-edit" @onclick="ToggleEdit">@(IsEditing ? "Done" : "Edit")</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// The event to display. Two-way binding - changes sync with parent.
+    /// </summary>
+    [Parameter]
+    public EventModel Event { get; set; } = new();
+
+    /// <summary>
+    /// EventCallback for two-way binding - notifies parent when Event changes.
+    /// </summary>
+    [Parameter]
+    public EventCallback<EventModel> EventChanged { get; set; }
+
+    private bool IsEditing { get; set; }
+
+    private async Task ToggleEdit()
+    {
+        IsEditing = !IsEditing;
+        if (!IsEditing && EventChanged.HasDelegate)
+        {
+            await EventChanged.InvokeAsync(Event);
+        }
+    }
+}

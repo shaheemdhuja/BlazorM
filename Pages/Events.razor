@@ -1,0 +1,57 @@
+@page "/events"
+
+<PageTitle>Events - EventEase</PageTitle>
+
+<div class="events-page">
+    <h1>Upcoming Events</h1>
+    <p class="page-description">Explore our selection of events. Click "Edit" on any card to modify details.</p>
+
+    @* Optimize rendering: use key to help Blazor track components efficiently *@
+    <div class="events-grid">
+        @foreach (var evt in _events)
+        {
+            <div class="event-card-wrapper" @key="evt.Id">
+                <EventCard Event="evt" EventChanged="HandleEventChanged" />
+            </div>
+        }
+    </div>
+
+    @if (!_events.Any())
+    {
+        <p class="no-events">No events available at the moment.</p>
+    }
+</div>
+
+@code {
+    private List<EventModel> _events = new();
+
+    [Inject]
+    private AppStateService AppState { get; set; } = default!;
+
+    [Inject]
+    private EventService EventService { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        _events = EventService.GetEvents().ToList();
+        // Sync attendance from registration service
+        foreach (var evt in _events)
+        {
+            evt.RegisteredCount = AppState.GetRegistrationCountForEvent(evt.Id);
+        }
+    }
+
+    /// <summary>
+    /// Handles two-way binding: when EventCard updates the event, refresh attendance.
+    /// </summary>
+    private void HandleEventChanged(EventModel updatedEvent)
+    {
+        var existing = _events.FirstOrDefault(e => e.Id == updatedEvent.Id);
+        if (existing != null)
+        {
+            existing.Name = updatedEvent.Name;
+            existing.Location = updatedEvent.Location;
+            existing.Description = updatedEvent.Description;
+        }
+    }
+}

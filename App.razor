@@ -1,0 +1,13 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <p class="not-found-message">
+                <em>Page not found.</em> The requested route does not exist. 
+                <a href="/">Return to Home</a>
+            </p>
+        </LayoutView>
+    </NotFound>
+</Router>

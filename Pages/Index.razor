@@ -1,0 +1,36 @@
+@page "/"
+
+<PageTitle>Home - EventEase</PageTitle>
+
+<div class="home-page">
+    <h1>Welcome to EventEase</h1>
+    <p class="lead">
+        Discover and register for events effortlessly. Browse our curated list of upcoming events 
+        and secure your spot with just a few clicks.
+    </p>
+
+    @if (AppState.IsRegistered)
+    {
+        <div class="welcome-banner">
+            <p>Thank you for registering, <strong>@AppState.RegisteredUserName</strong>!</p>
+        </div>
+    }
+
+    <div class="quick-actions">
+        <a href="events" class="action-card">
+            <span class="action-icon">📅</span>
+            <h3>Browse Events</h3>
+            <p>View all upcoming events</p>
+        </a>
+        <a href="register" class="action-card">
+            <span class="action-icon">📝</span>
+            <h3>Register Now</h3>
+            <p>Sign up for an event</p>
+        </a>
+    </div>
+</div>
+
+@code {
+    [Inject]
+    private AppStateService AppState { get; set; } = default!;
+}
